@@ -28,7 +28,7 @@ export struct Softmax : ActivationFunction {
     }
 
     void initialise(std::vector<std::vector<double>> &w, std::vector<double> &b, MyRandom &rng) const override {
-        double stddev = 2. / (w[0].size() + w.size());
+        double stddev = std::sqrt(2. / (w[0].size() + w.size()));
         for (auto &row: w) {
             for (auto &wi: row) {
                 wi = rng.normal(0, stddev);

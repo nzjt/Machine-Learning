@@ -28,7 +28,7 @@ export struct ReLU : ActivationFunction {
 
     void initialise(std::vector<std::vector<double>> &w, std::vector<double> &b, MyRandom &rng) const override {
         int m = w[0].size();
-        double stddev = 2. / m;
+        double stddev = std::sqrt(2. / m);
         for (auto &row: w) {
             for (auto &wi: row) {
                 wi = rng.normal(0, stddev);
