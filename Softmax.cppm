@@ -9,7 +9,8 @@ export struct Softmax : ActivationFunction {
     using ActivationFunction::operator();
 
     [[nodiscard]] std::vector<double> operator()(const std::vector<double> &z) const override {
-        std::vector<double> e = exp(z);
+        double mx = *std::max_element(z.begin(), z.end());
+        std::vector<double> e = exp(z - mx);
         return e / sum(e);
     }
 
