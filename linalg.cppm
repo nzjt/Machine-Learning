@@ -171,4 +171,24 @@ export {
         }
         return a;
     }
+
+    using std::log;
+
+    template <class T>
+    std::vector<T> log(std::vector<T> a) {
+        for (auto &ai: a) {
+            ai = log(ai);
+        }
+        return a;
+    }
+
+    using std::log1p;
+
+    template <class T>
+    std::vector<T> log1p(std::vector<T> a) {
+        for (auto &ai: a) {
+            ai = log1p(ai);
+        }
+        return a;
+    }
 }

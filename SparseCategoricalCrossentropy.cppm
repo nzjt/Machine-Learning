@@ -1,5 +1,6 @@
 export module SparseCategoricalCrossEntropy;
 
+import linalg;
 import LossFunction;
 import Softmax;
 import std;
@@ -8,9 +9,10 @@ export template <bool fromLogits = false>
 struct SparseCategoricalCrossEntropy : LossFunction {
     [[nodiscard]] double operator()(const std::vector<double> &y, const std::vector<double> &yhat) const override {
         if constexpr (fromLogits) {
-            return -std::log(Softmax()(yhat)[(int) y[0]]);
+            double mx = *std::max_element(yhat.begin(), yhat.end());
+            return mx - yhat[static_cast<int>(y[0])] + std::log(sum(exp(yhat - mx)));
         } else {
-            return -std::log(yhat[(int) y[0]]);
+            return -std::log(yhat[static_cast<int>(y[0])]);
         }
     }
 

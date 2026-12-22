@@ -11,16 +11,16 @@ struct BinaryCrossentropy : LossFunction {
         int m = y.size();
         double loss = 0;
         if constexpr (fromLogits) {
-            std::vector<double> activation = Sigmoid()(yhat);
             for (int i = 0; i < m; ++i) {
-                loss += y[i] * std::log(activation[i]) + (1 - y[i]) * std::log(1 - activation[i]);
+                loss += std::max(yhat[i], 0.) - y[i] * yhat[i] + std::log1p(std::exp(-std::abs(yhat[i])));
             }
+            return loss / m;
         } else {
             for (int i = 0; i < m; ++i) {
                 loss += y[i] * std::log(yhat[i]) + (1 - y[i]) * std::log(1 - yhat[i]);
             }
+            return loss / -m;
         }
-        return loss / -m;
     }
 
     [[nodiscard]] std::vector<double> gradient(const std::vector<double> &y, const std::vector<double> &yhat) const override {
