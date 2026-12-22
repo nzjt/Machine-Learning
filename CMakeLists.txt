@@ -39,6 +39,7 @@ target_sources(Machine_Learning
         SparseCategoricalCrossentropy.cppm
         Tensor.cppm
         TensorLayout.cppm
+        TensorView.cppm
         Transform.cppm
 )
 

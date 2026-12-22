@@ -6,6 +6,7 @@ export module Tensor;
 
 import std;
 import TensorLayout;
+import TensorView;
 
 export template <class T>
 struct Tensor {
@@ -23,5 +24,13 @@ struct Tensor {
     template <std::integral... U>
     [[nodiscard]] const T &at(U... args) const {
         return data[layout.getOffset(args...)];
+    }
+
+    [[nodiscard]] TensorView<T> view() {
+        return {layout, data.data()};
+    }
+
+    [[nodiscard]] TensorView<const T> view() const {
+        return {layout, data.data()};
     }
 };
