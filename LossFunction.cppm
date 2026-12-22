@@ -21,8 +21,8 @@ export struct LossFunction {
     template <class T>
     std::vector<double> gradient(const std::vector<T> &y, const std::vector<T> &yhat) const {
         int m = yhat.size();
-        std::vector<double> ret;
-        for (int i = 0; i < m; ++i) {
+        std::vector<double> ret = gradient(y[0], yhat[0]);
+        for (int i = 1; i < m; ++i) {
             ret += gradient(y[i], yhat[i]);
         }
         return ret / m;
