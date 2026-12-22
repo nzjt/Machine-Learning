@@ -33,4 +33,8 @@ struct Tensor {
     [[nodiscard]] TensorView<const T> view() const {
         return {layout, data.data()};
     }
+
+    Tensor operator+(const Tensor &other) const {
+         
+    }
 };

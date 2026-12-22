@@ -4,10 +4,11 @@ module;
 
 export module TensorLayout;
 
+import Shape;
 import std;
 
 export struct TensorLayout {
-    std::vector<size_t> shape;
+    Shape shape;
     std::vector<std::size_t> stride;
 
     template <std::integral... U>

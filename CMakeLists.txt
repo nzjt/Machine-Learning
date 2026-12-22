@@ -12,6 +12,7 @@ add_executable(Machine_Learning
         main.cpp
         Dense.cpp
         Model.cpp
+        Shape.cppm
 )
 
 target_sources(Machine_Learning
