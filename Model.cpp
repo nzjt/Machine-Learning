@@ -114,8 +114,10 @@ Model::Parameters Model::computeDerivatives(int m, const std::vector<std::vector
             }
         }
 #pragma omp critical
-        gradient.dJ_dw += local.dJ_dw;
-        gradient.dJ_db += local.dJ_db;
+        {
+            gradient.dJ_dw += local.dJ_dw;
+            gradient.dJ_db += local.dJ_db;
+        }
     }
     Parameters ret(nParameters());
     auto ptr = ret.data();
