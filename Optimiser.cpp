@@ -13,8 +13,8 @@ void Optimiser::fit(const vector<vector<double>> &x, const vector<vector<double>
             }
         }
         step(model, [&] (const Model &model) { return model.computeDerivatives(m, x, y, doSample); });
-        if (t % 500 == 0) {
-            cerr << model.loss(x, y) << endl;
-        }
+        // if (t % 50 == 0) {
+        // }
     }
+    cerr << model.loss(x, y) << endl;
 }

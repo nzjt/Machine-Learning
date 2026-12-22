@@ -1,8 +1,10 @@
 cmake_minimum_required(VERSION 4.4)
-project(Machine_Learning)
+project(Machine_Learning LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 add_executable(Machine_Learning main.cpp
         linalg.cpp
         linalg.h
@@ -39,4 +41,15 @@ add_executable(Machine_Learning main.cpp
         Nesterov.h
         RMSProp.cpp
         RMSProp.h
+        Tensor.cpp
+        Tensor.h
+)
+
+find_package(OpenMP REQUIRED)
+
+target_link_libraries(Machine_Learning PRIVATE OpenMP::OpenMP_CXX)
+
+target_compile_options(Machine_Learning PRIVATE
+        -O3
+        -march=native
 )
