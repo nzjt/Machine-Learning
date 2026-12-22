@@ -27,12 +27,12 @@ struct BinaryCrossentropy : LossFunction {
         int m = y.size();
         std::vector<double> ret(m);
         if constexpr (fromLogits) {
-            return Sigmoid()(yhat) - y;
+            return (Sigmoid()(yhat) - y) / m;
         } else {
             for (int i = 0; i < m; ++i) {
                 ret[i] = -y[i] / yhat[i] + (1 - y[i]) / (1 - yhat[i]);
             }
         }
-        return ret;
+        return ret / m;
     }
 };
