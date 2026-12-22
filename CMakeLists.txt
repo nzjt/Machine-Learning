@@ -38,6 +38,7 @@ target_sources(Machine_Learning
         Softmax.cppm
         SparseCategoricalCrossentropy.cppm
         Tensor.cppm
+        TensorLayout.cppm
         Transform.cppm
 )
 
