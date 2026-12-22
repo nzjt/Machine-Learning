@@ -1,8 +1,12 @@
-#ifndef MACHINE_LEARNING_MYRANDOM_H
-#define MACHINE_LEARNING_MYRANDOM_H
+module;
+
 #include <bits/extc++.h>
 
-struct MyRandom {
+export module MyRandom;
+
+import std;
+
+export struct MyRandom {
     __gnu_cxx::sfmt19937 rng;
 
     MyRandom() : rng(0) {}
@@ -16,5 +20,3 @@ struct MyRandom {
         return std::normal_distribution<>(mean, stddev)(rng);
     }
 };
-
-#endif //MACHINE_LEARNING_MYRANDOM_H

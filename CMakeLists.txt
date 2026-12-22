@@ -1,55 +1,49 @@
-cmake_minimum_required(VERSION 4.4)
+cmake_minimum_required(VERSION 4.5.2)
+
 project(Machine_Learning LANGUAGES CXX)
 
-set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-set(CMAKE_CXX_STANDARD 20)
-set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
-add_executable(Machine_Learning main.cpp
-        linalg.cpp
-        linalg.h
-        MyRandom.h
-        Transform.h
-        layers.h
-        LossFunction.h
-        Model.h
-        GradientDescent.h
-        Optimiser.h
-        GradientDescent.cpp
-        ActivationFunction.h
-        Linear.cpp
-        Linear.h
-        Sigmoid.cpp
-        Sigmoid.h
+set(CMAKE_CXX_SCAN_FOR_MODULES ON)
+set(CMAKE_CXX_MODULE_STD ON)
+
+add_executable(Machine_Learning
+        main.cpp
         Dense.cpp
-        Dense.h
-        MeanSquaredError.cpp
-        MeanSquaredError.h
-        BinaryCrossentropy.h
-        ReLU.cpp
-        ReLU.h
-        LeakyReLU.cpp
-        LeakyReLU.h
-        Softmax.h
-        Softmax.cpp
-        SparseCategoricalCrossentropy.h
         Model.cpp
-        Optimiser.cpp
-        Momentum.cpp
-        Momentum.h
-        Nesterov.cpp
-        Nesterov.h
-        RMSProp.cpp
-        RMSProp.h
-        Tensor.cpp
-        Tensor.h
+)
+
+target_sources(Machine_Learning
+        PRIVATE
+        FILE_SET CXX_MODULES FILES
+        ActivationFunction.cppm
+        BinaryCrossentropy.cppm
+        Dense.cppm
+        GradientDescent.cppm
+        Layer.cppm
+        LeakyReLU.cppm
+        linalg.cppm
+        Linear.cppm
+        LossFunction.cppm
+        MeanSquaredError.cppm
+        Model.cppm
+        Momentum.cppm
+        MyRandom.cppm
+        Nesterov.cppm
+        Optimiser.cppm
+        ReLU.cppm
+        RMSProp.cppm
+        Sigmoid.cppm
+        Softmax.cppm
+        SparseCategoricalCrossentropy.cppm
+        Tensor.cppm
+        Transform.cppm
 )
 
 find_package(OpenMP REQUIRED)
 
-target_link_libraries(Machine_Learning PRIVATE OpenMP::OpenMP_CXX)
-
-target_compile_options(Machine_Learning PRIVATE
-        -O3
-        -march=native
+target_link_libraries(
+        Machine_Learning
+        PRIVATE OpenMP::OpenMP_CXX
 )

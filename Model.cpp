@@ -1,6 +1,10 @@
-#include "Model.h"
+module;
 
-Model::Model(int inputSize, const vector<Dense*> &layers) : layers(layers) {
+#include <cassert>
+
+module Model;
+
+Model::Model(int inputSize, const std::vector<Dense*> &layers) : layers(layers) {
     this->layers[0]->resize(inputSize);
     for (int i = 1; i < layers.size(); ++i) {
         this->layers[i]->resize(layers[i - 1]->n);
@@ -21,8 +25,8 @@ void Model::randomise(MyRandom &rng) {
     }
 }
 
-void Model::read(ifstream &file) {
-    uint32_t k;
+void Model::read(std::ifstream &file) {
+    std::uint32_t k;
     file.read((char*) &k, sizeof k);
     assert(k == layers.size());
     for (auto layer: layers) {
@@ -30,15 +34,15 @@ void Model::read(ifstream &file) {
     }
 }
 
-void Model::write(ofstream &file) const {
-    uint32_t k = layers.size();
-    file.write((char*) &k, sizeof k);
+void Model::write(std::ofstream &file) const {
+    std::uint32_t k = layers.size();
+    file.write(reinterpret_cast<const char*>(&k), sizeof k);
     for (auto layer: layers) {
         layer->write(file);
     }
 }
 
-[[nodiscard]] vector<double> Model::predict(const vector<double> &x) const {
+[[nodiscard]] std::vector<double> Model::predict(const std::vector<double> &x) const {
     auto activations = x;
     for (const auto &layer : layers) {
         activations = layer->predict(activations);
@@ -54,24 +58,24 @@ int Model::nParameters() const {
     return total;
 }
 
-void Model::computeDerivatives(const vector<double> &x, const vector<double> &y, Derivatives &accumulator) const {
+void Model::computeDerivatives(const std::vector<double> &x, const std::vector<double> &y, Derivatives &accumulator) const {
     struct Cache {
-        vector<double> z, a;
+        std::vector<double> z, a;
     };
     int K = layers.size();
-    vector<Cache> cache(K);
+    std::vector<Cache> cache(K);
     auto activations = x;
     for (int i = 0; i < K; ++i) {
         cache[i].z = layers[i]->computeZ(activations);
         cache[i].a = (*layers[i]->activationFunction)(cache[i].z);
         activations = cache[i].a;
     }
-    vector<double> dJ_da = lossFunction->gradient(y, activations);
+    std::vector<double> dJ_da = lossFunction->gradient(y, activations);
     auto &[dJ_dw, dJ_db] = accumulator;
     for (int i = K; i--;) {
         int n = layers[i]->n, m = layers[i]->w[0].size();
-        vector<double> dJ_dz = layers[i]->derivative(dJ_da, cache[i].z, cache[i].a);
-        const vector<double> &a = i ? cache[i - 1].a : x;
+        std::vector<double> dJ_dz = layers[i]->derivative(dJ_da, cache[i].z, cache[i].a);
+        const std::vector<double> &a = i ? cache[i - 1].a : x;
         for (int j = 0; j < n; ++j) {
             auto &rowW = dJ_dw[i][j];
             double dJ_dz_j = dJ_dz[j];
@@ -84,7 +88,7 @@ void Model::computeDerivatives(const vector<double> &x, const vector<double> &y,
     }
 }
 
-Model::Parameters Model::computeDerivatives(int m, const vector<vector<double>> &x, const vector<vector<double>> &y, const vector<bool> &doSample) const {
+Model::Parameters Model::computeDerivatives(int m, const std::vector<std::vector<double>> &x, const std::vector<std::vector<double>> &y, const std::vector<bool> &doSample) const {
     int M = x.size(), K = layers.size();
     Derivatives gradient;
     gradient.dJ_dw.resize(K);
@@ -97,8 +101,8 @@ Model::Parameters Model::computeDerivatives(int m, const vector<vector<double>> 
     empty.dJ_dw.resize(K);
     empty.dJ_db.resize(K);
     for (int i = 0; i < K; ++i) {
-        empty.dJ_dw[i] = vector<vector<double>>(layers[i]->w.size(), vector<double>(layers[i]->w[0].size()));
-        empty.dJ_db[i] = vector<double>(layers[i]->b.size());
+        empty.dJ_dw[i] = std::vector<std::vector<double>>(layers[i]->w.size(), std::vector<double>(layers[i]->w[0].size()));
+        empty.dJ_db[i] = std::vector<double>(layers[i]->b.size());
     }
 #pragma omp parallel
     {
@@ -117,11 +121,11 @@ Model::Parameters Model::computeDerivatives(int m, const vector<vector<double>> 
     auto ptr = ret.data();
     for (int i = 0; i < K; ++i) {
         for (const auto &row : gradient.dJ_dw[i]) {
-            memcpy(ptr, row.data(), row.size() * sizeof(double));
+            std::memcpy(ptr, row.data(), row.size() * sizeof(double));
             ptr += row.size();
         }
         auto &dJ_db = gradient.dJ_db[i];
-        memcpy(ptr, dJ_db.data(), dJ_db.size() * sizeof(double));
+        std::memcpy(ptr, dJ_db.data(), dJ_db.size() * sizeof(double));
         ptr += dJ_db.size();
     }
     return ret / m;

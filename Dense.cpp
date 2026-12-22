@@ -1,7 +1,8 @@
-#include "ActivationFunction.h"
-#include "Dense.h"
-#include "linalg.h"
-#include "MyRandom.h"
+module;
+
+#include <cassert>
+
+module Dense;
 
 Dense::Dense(int n, ActivationFunction *activationFunction) : Layer(n), b(n), activationFunction(activationFunction) {}
 
@@ -9,38 +10,38 @@ void Dense::randomise(MyRandom &rng) {
     activationFunction->initialise(w, b, rng);
 }
 
-void Dense::read(ifstream &file) {
-    uint32_t n, m;
-    file.read((char*) &n, sizeof n);
+void Dense::read(std::ifstream &file) {
+    std::uint32_t n, m;
+    file.read(reinterpret_cast<char*>(&n), sizeof n);
     assert(n == this->n);
-    file.read((char*) &m, sizeof m);
+    file.read(reinterpret_cast<char*>(&m), sizeof m);
     assert(m == this->m);
     for (auto &row: w) {
-        file.read((char*) row.data(), sizeof row[0] * m);
+        file.read(reinterpret_cast<char*>(row.data()), sizeof row[0] * m);
     }
-    file.read((char*) b.data(), sizeof b[0] * n);
+    file.read(reinterpret_cast<char*>(b.data()), sizeof b[0] * n);
 }
 
-void Dense::write(ofstream &file) const {
-    file.write((char*) &n, sizeof n);
-    file.write((char*) &m, sizeof m);
+void Dense::write(std::ofstream &file) const {
+    file.write(reinterpret_cast<const char*>(&n), sizeof n);
+    file.write(reinterpret_cast<const char*>(&m), sizeof m);
     for (auto &row: w) {
-        file.write((char*) row.data(), sizeof row[0] * m);
+        file.write(reinterpret_cast<const char*>(row.data()), sizeof row[0] * m);
     }
-    file.write((char*) b.data(), sizeof b[0] * n);
+    file.write(reinterpret_cast<const char*>(b.data()), sizeof b[0] * n);
 }
 
 void Dense::resize(int m) {
     this->m = m;
-    w.assign(n, vector<double>(m));
+    w.assign(n, std::vector<double>(m));
 }
 
 int Dense::nParameters() const {
     return n * (m + 1);
 }
 
-[[nodiscard]] vector<double> Dense::computeZ(const vector<double> &activations) const {
-    vector<double> z = b;
+[[nodiscard]] std::vector<double> Dense::computeZ(const std::vector<double> &activations) const {
+    std::vector<double> z = b;
     for (int i = 0; i < n; ++i) {
         double s = 0;
         auto wi = w[i].data();
@@ -53,12 +54,12 @@ int Dense::nParameters() const {
     return z;
 }
 
-[[nodiscard]] vector<double> Dense::predict(const vector<double> &activations) const {
+[[nodiscard]] std::vector<double> Dense::predict(const std::vector<double> &activations) const {
     return (*activationFunction)(computeZ(activations));
 }
 
-[[nodiscard]] vector<double> Dense::derivative(vector<double> &dJ_da, const vector<double> &z, const vector<double> &a) const {
-    vector<double> dJ_dz = activationFunction->gradient(dJ_da, z, a);
+[[nodiscard]] std::vector<double> Dense::derivative(std::vector<double> &dJ_da, const std::vector<double> &z, const std::vector<double> &a) const {
+    std::vector<double> dJ_dz = activationFunction->gradient(dJ_da, z, a);
     dJ_da.assign(m, 0);
     for (int k = 0; k < n; ++k) {
         double dJ_dz_k = dJ_dz[k];

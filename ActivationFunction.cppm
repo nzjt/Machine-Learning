@@ -1,9 +1,9 @@
-#ifndef MACHINE_LEARNING_ACTIVATIONFUNCTION_H
-#define MACHINE_LEARNING_ACTIVATIONFUNCTION_H
-#include "MyRandom.h"
-#include <bits/stdc++.h>
+export module ActivationFunction;
 
-struct ActivationFunction {
+import MyRandom;
+import std;
+
+export struct ActivationFunction {
     [[nodiscard]] virtual std::vector<double> operator()(const std::vector<double> &z) const = 0;
 
     template <class T>
@@ -30,5 +30,3 @@ struct ActivationFunction {
 
     virtual ~ActivationFunction() = default;
 };
-
-#endif //MACHINE_LEARNING_ACTIVATIONFUNCTION_H
